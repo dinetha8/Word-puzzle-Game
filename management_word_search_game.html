@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Management Word Search Game</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+
+body{
+
+    margin:0;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+
+    font-family:Arial,sans-serif;
+
+    background:linear-gradient(135deg,#2563eb,#06b6d4);
+
+}
+
+
+
+.container{
+
+    width:94vw;
+    height:94vh;
+
+    margin:3vh auto;
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:15px;
+
+    box-shadow:0 0 20px #333;
+
+}
+
+
+
+.title{
+
+    height:50px;
+
+    text-align:left;
+
+    padding-left:25px;
+
+    font-size:32px;
+
+    font-weight:bold;
+
+    color:#075985;
+
+}
+
+
+
+
+
+.main{
+
+    display:flex;
+
+    height:calc(100% - 50px);
+
+}
+
+
+
+
+
+.questionBox{
+
+    width:40%;
+
+    padding:20px;
+
+    border-right:2px solid #ddd;
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+
+
+#number{
+
+    font-size:22px;
+
+    color:#555;
+
+}
+
+
+
+#question{
+
+    font-size:22px;
+
+    line-height:1.5;
+
+    font-weight:bold;
+
+    flex:1;
+
+}
+
+
+
+.answer{
+
+    font-size:22px;
+
+    color:#16a34a;
+
+    font-weight:bold;
+
+    min-height:35px;
+
+}
+
+
+
+button{
+
+    width:220px;
+
+    padding:12px;
+
+    margin:6px auto;
+
+    font-size:18px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#075985;
+
+    color:white;
+
+    cursor:pointer;
+
+}
+
+
+
+button:hover{
+
+    background:#0c4a6e;
+
+}
+
+
+
+
+
+.gameBox{
+
+    width:60%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+
+
+.grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(20,25px);
+
+    gap:3px;
+
+}
+
+
+
+.cell{
+
+    width:25px;
+
+    height:25px;
+
+    background:#e0f2fe;
+
+    border:1px solid #0284c7;
+
+    border-radius:4px;
+
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+
+    font-size:14px;
+
+    font-weight:bold;
+
+}
+
+
+
+.highlight{
+
+    background:#22c55e;
+
+    color:white;
+
+}
+
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<div class="title">
+
+WORD PUZZLE GAME
+
+</div>
+
+
+
+<div class="main">
+
+
+
+<div class="questionBox">
+
+
+<h2 id="number"></h2>
+
+
+<div id="question"></div>
+
+
+
+<div class="answer" id="answer"></div>
+
+
+
+<button onclick="showAnswer()">
+Show Answer
+</button>
+
+
+<button onclick="nextQuestion()">
+Next Question
+</button>
+
+
+
+</div>
+
+
+
+
+<div class="gameBox">
+
+
+<div class="grid" id="grid"></div>
+
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<script>
+
+
+
+let questions=[
+
+
+{
+q:"____ means doing things correctly by minimizing resource costs, reducing wastage, and using available resources effectively.",
+a:"EFFICIENCY",
+r:1,
+c:5,
+d:"H"
+},
+
+
+{
+q:"____ means doing the right things to achieve predetermined goals and objectives.",
+a:"EFFECTIVENESS",
+r:3,
+c:5,
+d:"H"
+},
+
+
+{
+q:"Defining goals, establishing strategies, and developing plans to integrate and coordinate activities. Which management function is this?",
+a:"PLANNING",
+r:5,
+c:5,
+d:"H"
+},
+
+
+{
+q:"Which management level decides what the organization should achieve?",
+a:"TOPLEVELMANAGERS",
+r:0,
+c:0,
+d:"V"
+},
+
+
+{
+q:"Which management level requires more technical knowledge in organizations?",
+a:"FIRSTLINEMANAGERS",
+r:0,
+c:19,
+d:"V"
+},
+
+
+{
+q:"Which is one of the interpersonal managerial roles?",
+a:"LEADER",
+r:10,
+c:5,
+d:"H"
+},
+
+
+{
+q:"Who is responsible for reaching agreements between other managers, unions, customers, or shareholders?",
+a:"NEGOTIATOR",
+r:12,
+c:5,
+d:"H"
+},
+
+
+{
+q:"Analyzing information from both the internal and external environment. Which managerial role includes this?",
+a:"INFORMATIONALROLE",
+r:7,
+c:0,
+d:"H"
+},
+
+
+{
+q:"Which skill is the ability to understand, alter, lead, and control the behavior of other individuals and groups?",
+a:"HUMANSKILLS",
+r:15,
+c:5,
+d:"H"
+},
+
+
+{
+q:"Who coordinates and oversees the work of other people so that organizational goals can be accomplished?",
+a:"MANAGER",
+r:18,
+c:5,
+d:"H"
+}
+
+
+];
+
+
+
+
+
+let index=0;
+
+let gridSize=20;
+
+
+
+
+function createGrid(){
+
+
+let grid=document.getElementById("grid");
+
+grid.innerHTML="";
+
+
+let letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+
+
+for(let r=0;r<gridSize;r++){
+
+
+for(let c=0;c<gridSize;c++){
+
+
+let box=document.createElement("div");
+
+
+box.className="cell";
+
+
+box.id="cell"+r+"-"+c;
+
+
+
+box.innerHTML=
+letters[Math.floor(Math.random()*26)];
+
+
+
+grid.appendChild(box);
+
+
+}
+
+
+}
+
+
+
+}
+
+
+
+
+
+function placeWord(item){
+
+
+let word=item.a;
+
+
+
+for(let i=0;i<word.length;i++){
+
+
+let r=item.r;
+
+let c=item.c;
+
+
+
+if(item.d=="H")
+
+c=c+i;
+
+
+else
+
+r=r+i;
+
+
+
+let cell=document.getElementById(
+"cell"+r+"-"+c
+);
+
+
+
+if(cell)
+
+cell.innerHTML=word[i];
+
+
+}
+
+
+
+}
+
+
+
+
+
+
+
+function loadQuestion(){
+
+
+document.getElementById("number").innerHTML=
+"Question "+(index+1)+" / 10";
+
+
+
+document.getElementById("question").innerHTML=
+questions[index].q;
+
+
+
+document.getElementById("answer").innerHTML="";
+
+
+
+createGrid();
+
+
+placeWord(questions[index]);
+
+
+
+}
+
+
+
+
+
+
+
+function showAnswer(){
+
+
+let item=questions[index];
+
+
+
+for(let i=0;i<item.a.length;i++){
+
+
+let r=item.r;
+
+let c=item.c;
+
+
+
+if(item.d=="H")
+
+c=c+i;
+
+else
+
+r=r+i;
+
+
+
+let box=document.getElementById(
+"cell"+r+"-"+c
+);
+
+
+
+if(box)
+
+box.classList.add("highlight");
+
+
+
+}
+
+
+
+document.getElementById("answer").innerHTML=
+"Answer : "+item.a;
+
+
+
+}
+
+
+
+
+
+
+
+
+function nextQuestion(){
+
+
+if(index < questions.length-1){
+
+
+index++;
+
+loadQuestion();
+
+
+}
+
+else{
+
+
+document.getElementById("question").innerHTML=
+"🎉 Game Completed!";
+
+
+document.getElementById("grid").innerHTML="";
+
+
+}
+
+
+
+}
+
+
+
+
+loadQuestion();
+
+
+
+</script>
+
+
+</body>
+
+</html>
